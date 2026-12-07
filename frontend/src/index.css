@@ -1,0 +1,276 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg-primary: #08090d;
+  --bg-secondary: #0f111a;
+  --bg-tertiary: #171a29;
+  
+  --color-cyan: #00f0ff;
+  --color-green: #00ff87;
+  --color-pink: #ff0055;
+  --color-amber: #ffaa00;
+  --color-purple: #ae00ff;
+  
+  --text-primary: #f1f3f9;
+  --text-secondary: #8c9ba5;
+  --text-muted: #576574;
+  
+  --border-glow: rgba(0, 240, 255, 0.15);
+  --border-glow-hover: rgba(0, 240, 255, 0.35);
+  
+  --shadow-neon: 0 0 15px rgba(0, 240, 255, 0.15);
+  --shadow-neon-green: 0 0 15px rgba(0, 255, 135, 0.15);
+  --shadow-neon-pink: 0 0 15px rgba(255, 0, 85, 0.15);
+  
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-cyber: 'Orbitron', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  height: 100vh;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-cyan);
+}
+
+/* Layout Utilities */
+.glass-panel {
+  background: rgba(15, 17, 26, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glow);
+  box-shadow: var(--shadow-neon);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.glass-panel:hover {
+  border-color: var(--border-glow-hover);
+}
+
+.glow-text-cyan {
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+}
+
+.glow-text-green {
+  text-shadow: 0 0 8px rgba(0, 255, 135, 0.5);
+}
+
+.glow-text-pink {
+  text-shadow: 0 0 8px rgba(255, 0, 85, 0.5);
+}
+
+/* Scanning Grid Line Effect */
+.scanlines {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 240, 255, 0.03) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.01),
+    rgba(0, 255, 0, 0.005),
+    rgba(0, 0, 255, 0.01)
+  );
+  background-size: 100% 4px, 6px 100%;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* Animations */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+    border-color: rgba(0, 240, 255, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(0, 240, 255, 0.3);
+    border-color: rgba(0, 240, 255, 0.4);
+  }
+}
+
+.pulse-glow-cyan {
+  animation: pulseGlow 2.5s infinite;
+}
+
+@keyframes progressGlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.progress-bar-glow {
+  background: linear-gradient(90deg, var(--color-cyan), var(--color-purple), var(--color-pink), var(--color-cyan));
+  background-size: 300% 300%;
+  animation: progressGlow 4s ease infinite;
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.scanner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 240, 255, 0.15), transparent);
+  animation: sweep 2.5s linear infinite;
+  pointer-events: none;
+}
+
+/* Pipeline Swarm Animations */
+@keyframes dash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.flowing-line {
+  stroke-dasharray: 8, 4;
+  animation: dash 1.5s linear infinite;
+}
+
+/* Cyber Dashboard Controls */
+.cyber-btn {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--color-cyan);
+  padding: 8px 16px;
+  font-family: var(--font-cyber);
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  clip-path: polygon(0 0, 90% 0, 100% 30%, 100% 100%, 10% 100%, 0 70%);
+}
+
+.cyber-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.3), transparent);
+  transition: all 0.5s ease;
+}
+
+.cyber-btn:hover::before {
+  left: 100%;
+}
+
+.cyber-btn:hover {
+  background: rgba(0, 240, 255, 0.1);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+}
+
+.cyber-btn.active {
+  background: var(--color-cyan);
+  color: var(--bg-primary);
+  font-weight: bold;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+}
+
+.cyber-btn.danger {
+  border-color: var(--color-pink);
+  color: var(--text-primary);
+}
+
+.cyber-btn.danger:hover {
+  background: rgba(255, 0, 85, 0.15);
+  box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
+}
+
+.cyber-badge {
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cyber-badge.critical {
+  background: rgba(255, 0, 85, 0.15);
+  color: var(--color-pink);
+  border: 1px solid rgba(255, 0, 85, 0.3);
+}
+
+.cyber-badge.high {
+  background: rgba(255, 170, 0, 0.15);
+  color: var(--color-amber);
+  border: 1px solid rgba(255, 170, 0, 0.3);
+}
+
+.cyber-badge.medium {
+  background: rgba(174, 0, 255, 0.15);
+  color: #c95cff;
+  border: 1px solid rgba(174, 0, 255, 0.3);
+}
+
+.cyber-badge.low {
+  background: rgba(0, 255, 135, 0.15);
+  color: var(--color-green);
+  border: 1px solid rgba(0, 255, 135, 0.3);
+}
+
+/* Form inputs styling */
+.cyber-input {
+  background: rgba(8, 9, 13, 0.8);
+  border: 1px solid var(--border-glow);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  transition: all 0.3s ease;
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.25);
+}

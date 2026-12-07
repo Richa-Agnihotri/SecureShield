@@ -1,0 +1,18 @@
+{
+  "name": "securestrand-ai",
+  "version": "1.0.0",
+  "description": "SecureStrand AI - A Behavioral DNA Fingerprinting System for Fraudulent APK Detection",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "server": "node server.js",
+    "client": "npm run dev --prefix frontend",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "install-all": "npm install && npm install --prefix frontend"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2",
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}
