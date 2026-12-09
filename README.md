@@ -1,153 +1,277 @@
-# SecureStrand AI — Full 6-Strand Genome Model (G1–G6)
+﻿SecureStrand AI
+Behavioral DNA Fingerprinting for Android APK Threat Detection
+<p align="center">
+  <img src="docs/securestrand-banner.png" alt="SecureStrand AI Banner" width="100%">
+</p><p align="center">
+  <strong>Look beyond signatures. Understand application behavior.</strong>
+</p><p align="center">
+  An AI-assisted Android security analysis system that investigates suspicious APKs through six behavioral genome strands, multi-agent processing, and contextual threat reasoning.
+</p><p align="center">
+  <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React">
+  <img src="https://img.shields.io/badge/Backend-Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/Analysis-Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/AI-Claude-8A63D2?style=flat-square" alt="Claude AI">
+</p><p align="center">
+  <a href="https://github.com/Richa-Agnihotri/SecureShield">Repository</a> &middot;
+  <a href="#system-architecture">Architecture</a> &middot;
+  <a href="#getting-started">Getting Started</a> &middot;
+  <a href="#limitations">Limitations</a>
+</p>Table of Contents
+- Overview
+- Key Features
+- Six-Strand Behavioral Genome
+- System Architecture
+- Phantom Score
+- Multi-Agent Pipeline
+- Technology Stack
+- Project Structure
+- Getting Started
+- Testing and Evaluation
+- Limitations
+- Future Enhancements
+Overview
+Traditional Android malware detection often relies on known signatures and previously identified threats. However, modified, repackaged, or unfamiliar applications can present new challenges.
 
-Working implementation of all six genome strands from the SecureStrand AI design:
+SecureStrand AI explores a behavior-focused approach to Android APK threat detection.
 
-- **G1 — Semantic Opcode Chromosome** (`g1_semantic.py`) — traces API call sequences per method to detect credential-harvest intent (e.g. read UI input → send over network with no crypto step), reasoning past obfuscated names via LLM.
-- **G2 — Permission Intent Graph** (`g2_permission.py`) — builds a causal graph of dangerous permission combinations and detects intent chains (e.g. Accessibility + SMS + Internet = credential theft + exfil).
-- **G3 — Linguistic Social Engineering** (`g3_linguistic.py`) — detects phishing/manipulation language and banking-brand impersonation in an APK's UI text.
-- **G4 — Network Behavior Helix** (`g4_network.py`) — extracts embedded URLs/domains/IPs, scores them for DGA-style entropy and covert-channel indicators (raw sockets, hardcoded IPs).
-- **G5 — Temporal Execution Rhythm** (`g5_temporal.py`) — detects sleeper/time-bomb logic that delays malicious behavior to evade sandbox analysis.
-- **G6 — Supply Chain Lineage** (`g6_lineage.py`) — detects repackaged/trojanized apps via certificate analysis, unknown bundled libraries, and structural similarity to a reference APK.
+It examines an application's internal structure, permissions, language, network indicators, execution patterns, and software lineage to identify potentially suspicious combinations of behavior.
 
-All six agents pull raw data from a shared extraction layer (`apk_extractor.py`, built on Androguard), run a fast rule-based scorer, then call Claude for deeper reasoning, and return output in the standard strand schema:
+The system combines:
+- Six specialized behavioral genome strands.
+- An 11-agent processing pipeline.
+- Rule-based analysis and LLM-assisted reasoning.
+- A weighted risk assessment called the Phantom Score.
+- A security dashboard for exploring application threat profiles.
+The objective is to move beyond simply identifying known threats and investigate what an application's underlying behavior may indicate.
+Key Features
+Feature	Description
+Six-Strand Analysis	Investigates six dimensions of Android application behavior.
+Multi-Agent Pipeline	Coordinates APK investigation through an 11-agent processing workflow.
+Permission Analysis	Identifies potentially suspicious permission combinations.
+Social Engineering Detection	Examines application text for phishing and impersonation indicators.
+Network Analysis	Extracts URLs, domains, IP addresses, and suspicious communication indicators.
+Temporal Analysis	Looks for delayed execution and potential time-based triggers.
+Supply Chain Analysis	Examines certificates, libraries, and application similarities.
+AI-Assisted Reasoning	Uses Claude for contextual interpretation of suspicious patterns.
+Phantom Score	Combines strand-level assessments into an overall risk score.
+Security Dashboard	Presents analysis results and threat information visually.
 
-```json
-{ "strand": "G3", "score": 0-100, "evidence": [...], "raw_features": {...} }
-```
 
-## Files
+Six-Strand Behavioral Genome
+The core of SecureStrand AI is its six-strand behavioral analysis model.
 
-| File | Purpose |
-|---|---|
-| `apk_extractor.py` | Shared APK decompilation + extraction (strings, methods, call graph, permissions, certs, libraries) |
-| `g1_semantic.py` | G1 strand: opcode-category call-chain matching + LLM intent reasoning |
-| `g2_permission.py` | G2 strand: permission causal graph + over-permissioning check + LLM reasoning |
-| `g3_linguistic.py` | G3 strand: lexicon scoring + brand impersonation check + LLM reasoning |
-| `g4_network.py` | G4 strand: URL/domain/IP extraction + entropy scoring + LLM C&C reasoning |
-| `g5_temporal.py` | G5 strand: time-API detection + call-graph reachability + LLM reasoning |
-| `g6_lineage.py` | G6 strand: certificate/library analysis + reference-APK similarity + LLM reasoning |
-| `run_analysis.py` | CLI entry point — runs all six strands on one APK |
-| `requirements.txt` | Python dependencies |
+Each strand focuses on a different aspect of an Android application. Together, they provide a broader view of potentially suspicious behavior.
+Strand	Name	What It Investigates
+G1	Semantic Opcode Chromosome	Suspicious API call sequences and potential data theft
+G2	Permission Intent Graph	Dangerous permission combinations and possible misuse
+G3	Linguistic Social Engineering	Phishing language and brand impersonation
+G4	Network Behavior Helix	URLs, domains, IP addresses, and network indicators
+G5	Temporal Execution Rhythm	Delayed execution and time-based triggers
+G6	Supply Chain Lineage	Certificates, libraries, and application repackaging indicators
 
-## Setup
 
-```bash
+Understanding Each Strand
+<details>
+<summary><strong>G1 — Semantic Opcode Chromosome</strong></summary>Examines API call sequences within application methods to identify potentially suspicious behavior.
+
+For example, a sequence that reads sensitive user input and sends it over a network without an appropriate protection step may indicate possible credential theft.
+
+The strand uses rule-based indicators and contextual LLM reasoning to examine the intent behind API sequences.
+</details><details>
+<summary><strong>G2 — Permission Intent Graph</strong></summary>
+Investigates Android permissions and their relationships.
+
+Instead of considering permissions individually, it looks at combinations that could indicate suspicious functionality.
+
+For example, Accessibility Service, SMS access, and Internet access together may deserve closer investigation depending on the application's purpose.
+</details><details>
+<summary><strong>G3 — Linguistic Social Engineering</strong></summary>
+Examines application interface text and language patterns to identify potential social engineering techniques.
+
+It looks for indicators such as:
+- Urgency-based messages.
+- Credential collection prompts.
+- Suspicious banking-related language.
+- Brand impersonation.
+- Manipulative user instructions.
+</details><details>
+<summary><strong>G4 — Network Behavior Helix</strong></summary>Examines network-related indicators extracted from the application.
+
+These include:
+- URLs and domains.
+- IP addresses.
+- Suspicious communication patterns.
+- Potentially unusual network indicators.
+The current approach focuses on static analysis rather than live network monitoring.
+</details><details>
+<summary><strong>G5 — Temporal Execution Rhythm</strong></summary>
+Investigates time-related APIs and execution patterns that may indicate delayed or conditional behavior.
+
+It looks for potential sleeper mechanisms and time-based triggers that could allow suspicious activity to remain dormant before activation.
+</details><details>
+<summary><strong>G6 — Supply Chain Lineage</strong></summary>
+Examines application certificates, bundled libraries, and structural similarities with reference APKs.
+
+This helps investigate possible repackaging, tampering, or suspicious similarities between applications.
+
+Reference APK comparison depends on the availability of suitable reference data.
+</details>System Architecture
+SecureStrand AI combines a React-based frontend, Node.js backend orchestration, and a Python-powered analysis engine.
+High-Level Workflow
+              ANDROID APK INPUT
+                      |
+                      v
+            APK EXTRACTION LAYER
+                  Androguard
+                      |
+                      v
+             FEATURE EXTRACTION
+                      |
+                      v
+         SIX-STRAND GENOME ANALYSIS
+              +--------+--------+
+              |  G1  G2  G3     |
+              |  G4  G5  G6     |
+              +--------+--------+
+                      |
+                      v
+            RULE-BASED ANALYSIS
+                      |
+                      v
+           LLM-ASSISTED REASONING
+                      |
+                      v
+             PHANTOM SCORE ENGINE
+                      |
+                      v
+              FORENSIC ASSESSMENT
+                      |
+                      v
+               SECURITY DASHBOARD
+How the Workflow Operates
+1. APK Input: An Android application package is provided for examination.
+2. Extraction: Androguard extracts relevant application information, including permissions, strings, methods, and certificates.
+3. Genome Analysis: Extracted information is processed through the six G1–G6 analytical strands.
+4. AI Reasoning: Rule-based indicators are supplemented with LLM-assisted contextual reasoning.
+5. Risk Composition: Individual strand assessments contribute to the consolidated Phantom Score.
+6. Reporting: Findings are organized into a security assessment for dashboard visualization.
+Phantom Score Calculation
+The Phantom Score is the consolidated risk assessment generated from the six genome strands.
+
+Each strand contributes a weighted percentage to the final score.
+Strand	Analysis	Weight
+G1	Semantic Opcode	20%
+G2	Permission Intent Graph	18%
+G3	Linguistic Social Engineering	15%
+G4	Network Behavior Helix	18%
+G5	Temporal Execution Rhythm	14%
+G6	Supply Chain Lineage	15%
+Total		100%
+
+
+The weighted score combines the individual strand assessments into one consolidated risk indicator.
+Multi-Agent Processing Pipeline
+Alongside the six genome strands, SecureStrand uses an 11-agent processing pipeline to coordinate different stages of application investigation.
+
+The pipeline covers activities such as:
+- APK decompilation and extraction.
+- Behavioral genome generation.
+- Semantic and permission analysis.
+- Phishing and network investigation.
+- Temporal and lineage analysis.
+- AI-assisted reasoning.
+- Final risk composition and forensic reporting.
+The distinction: The six G1–G6 strands represent the core analytical dimensions, while the 11-agent pipeline coordinates the broader processing workflow.
+Technology Stack
+Layer	Technologies
+Frontend	React.js, Vite, JavaScript
+UI & Visualization	CSS, Lucide React
+Backend	Node.js, Express.js
+Analysis Engine	Python
+APK Analysis	Androguard
+Graph Analysis	NetworkX
+AI Integration	Anthropic Claude
+Data Processing	JSON, rule-based scoring
+
+
+Project Components
+Component	Responsibility
+frontend/	React-based security dashboard
+server.js	Express backend and API orchestration
+apk_extractor.py	Shared APK extraction layer
+g1_semantic.py	Semantic opcode analysis
+g2_permission.py	Permission intent analysis
+g3_linguistic_strand.py	Linguistic threat analysis
+g4_network.py	Network behavior analysis
+g5_temporal_strand.py	Temporal execution analysis
+g6_lineage.py	Supply chain lineage analysis
+strand_runner.py	Coordinates genome strand execution
+sample_apks.js	Preloaded sample threat profiles
+
+
+Getting Started
+Follow these steps to set up the project locally.
+Prerequisites
+- Node.js
+- npm
+- Python 3
+- Git
+- An Anthropic API key for LLM-assisted analysis
+1. Clone the Repository
+git clone https://github.com/Richa-Agnihotri/SecureShield.git
+cd SecureShield
+2. Install Dependencies
+npm install
+npm install --prefix frontend
+3. Install Python Dependencies
 pip install -r requirements.txt
-```
+4. Configure Environment Variables
+Configure your Anthropic API key through your local environment or an appropriate environment configuration file.
 
-You'll also need a JDK installed on your system (Androguard/decompilation tooling depends on it for some APK formats) — not required on most Linux setups but worth checking if you hit errors.
+Never commit API keys, passwords, or other sensitive credentials to GitHub.
+5. Run the Application
+Start the frontend and backend using the project's configured development command:
+npm run dev
+The frontend development server and backend will start using their configured ports.
+Note: Actual APK processing requires the backend and Python analysis services to be configured and running. The portfolio frontend may use preloaded sample profiles and simulated analysis flows.
 
-## Usage
+Testing and Evaluation
+The analysis pipeline can be evaluated against different categories of Android applications, including:
+- Known-clean APK samples.
+- Suspicious applications.
+- Banking-themed phishing applications.
+- Applications with unusual permission combinations.
+- Applications containing potentially suspicious network indicators.
+Testing should be performed in an isolated environment using APKs obtained from appropriate research sources.
+Limitations
+SecureStrand AI is a security analysis prototype. Its findings should be treated as investigative indicators, not definitive proof that an application is malicious.
 
-```bash
-# Full run — all 6 strands, with LLM reasoning (recommended)
-export ANTHROPIC_API_KEY=sk-ant-...
-python run_analysis.py path/to/app.apk
+Some capabilities rely on static heuristics and LLM-assisted reasoning rather than complete symbolic execution or runtime behavioral monitoring.
 
-# Save output to a file
-python run_analysis.py path/to/app.apk --out result.json
+Current limitations include:
+- G1 uses LLM reasoning over API call sequences rather than a complete graph neural network implementation.
+- G4 focuses on static, offline network indicators rather than live DNS, WHOIS, or threat-intelligence lookups.
+- G5 uses static heuristics rather than full symbolic execution.
+- G6 reference comparison depends on the availability of a suitable reference APK.
+- Actual APK analysis requires the backend and Python analysis services to be operational.
+The portfolio frontend may display preloaded sample data and simulated analysis. This should not be confused with a live APK analysis service.
+Future Enhancements
+Potential areas for further development include:
+- Integration with live threat-intelligence feeds.
+- Enhanced static and dynamic analysis capabilities.
+- More comprehensive code-flow and dependency analysis.
+- Expanded malware-family fingerprint databases.
+- Improved visualization of behavioral relationships.
+- Cloud-based APK analysis and forensic reporting.
+- More extensive evaluation against real-world APK datasets.
+Project Information
+SecureStrand AI — Behavioral DNA Fingerprinting for Android APK Threat Detection
 
-# Rule-based only, no API calls (fast, free, for quick testing)
-python run_analysis.py path/to/app.apk --no-llm
+Developed as a collaborative software project exploring AI-assisted mobile application security, behavioral analysis, and multi-agent systems.
 
-# Include G6 reference-APK comparison (e.g. compare suspicious app against
-# the real bank's official Play Store APK to detect repackaging)
-python run_analysis.py path/to/suspicious.apk --reference path/to/official_bank_app.apk
-
-# Run a single strand directly
-python g1_semantic.py path/to/app.apk YOUR_API_KEY
-python g2_permission.py path/to/app.apk YOUR_API_KEY
-python g3_linguistic.py path/to/app.apk YOUR_API_KEY
-python g4_network.py path/to/app.apk YOUR_API_KEY
-python g5_temporal.py path/to/app.apk YOUR_API_KEY
-python g6_lineage.py path/to/app.apk YOUR_API_KEY --reference path/to/official_bank_app.apk
-```
-
-## How each strand works
-
-### G1 — Semantic Opcode Chromosome
-1. Walks every method's decompiled instructions and tags each sensitive API call into a category (`UI_CREDENTIAL_READ`, `STORAGE_READ/WRITE`, `NETWORK_SEND`, `CRYPTO`, `REFLECTION_OBFUSCATION`, `ACCESSIBILITY_READ`)
-2. Builds an ordered "opcode intent chain" per method and matches it against known malicious subsequences — e.g. `UI_CREDENTIAL_READ -> NETWORK_SEND` with **no** `CRYPTO` step in between = plaintext credential exfiltration
-3. Sends flagged methods' code + matched chains to Claude, which explains intent in plain English *ignoring obfuscated variable names*, and applies a lightweight counterfactual check: "would a benign banking app plausibly need this exact call sequence?"
-4. Final score = `0.45 × rule_score + 0.55 × LLM_score`
-
-Extend `MALICIOUS_SEQUENCES` and `API_CATEGORIES` in `g1_semantic.py` as you find more patterns in real samples.
-
-**Note on G1:** the design doc describes "LLM code embedding + Graph Neural Network." A trained GNN over a full program-dependence graph is out of scope for a hackathon build — this implementation gets the same *intent-level signal* via direct LLM reasoning over API call sequences instead, which is an honest and defensible scoping choice.
-
-### G2 — Permission Intent Graph
-1. Pulls declared permissions from the manifest, and (where the Analysis engine can determine it) which permissions are actually exercised by code vs. just declared
-2. Builds a directed graph (`networkx`) of known dangerous permission **combinations** — not single permissions, but causal chains like `ACCESSIBILITY_SERVICE + READ_SMS + INTERNET` = read screen/SMS then exfiltrate over network
-3. Flags over-permissioning: sensitive permissions requested but never used in code
-4. Sends the matched combos + full permission list to Claude, which reasons causally about what the *combination* enables end-to-end and rates malicious intent
-5. Final score = `0.5 × rule_score + 0.5 × LLM_score`
-
-Extend `DANGEROUS_COMBOS` in `g2_permission.py` with more chains as you find them in real samples — that list is the actual "Permission Intent Graph."
-
-### G3 — Linguistic Social Engineering
-1. Extracts every UI string from `strings.xml`, layout files, and decompiled bytecode literals
-2. Filters out garbage (IDs, paths, non-sentence strings)
-3. Scores against urgency / authority / credential-harvest lexicons
-4. Fuzzy-matches app name against known bank names, checks if signing certificate matches that bank's known cert (flag mismatch = impersonation signal)
-5. Sends flagged strings to Claude for structured phishing-intent reasoning
-6. Final score = `0.4 × rule_score + 0.6 × LLM_score`
-
-### G4 — Network Behavior Helix
-1. Extracts every URL/domain/IP literal from the APK's full string pool (not just UI text — hidden endpoints usually aren't shown to the user)
-2. Scores domains with Shannon entropy (high-entropy labels look like DGA-generated C&C domains) and flags suspicious TLDs commonly abused for disposable infrastructure
-3. Flags hardcoded raw IP addresses (legit apps almost never hardcode IPs — they use DNS so infra can rotate cleanly) and raw `Socket`/`DatagramSocket` usage (bypasses standard HTTPS/cert-pinning inspection — a covert-channel signal)
-4. Sends the full endpoint list + API usage pattern to Claude, which reasons about C&C likelihood versus normal legitimate infrastructure (analytics SDKs, payment gateways, CDNs)
-5. Final score = `0.4 × rule_score + 0.6 × LLM_score`
-
-**Note on G4:** this is static/offline analysis only — no live DNS resolution, WHOIS, or threat-intel API lookups (VirusTotal, etc.). Wiring in a live threat-feed check against `flagged_domains` is the natural next step for production and would strengthen the C&C match significantly.
-
-### G5 — Temporal Execution Rhythm
-1. Scans every method's bytecode for time-related APIs (`AlarmManager`, `Handler.postDelayed`, `System.currentTimeMillis`, `BOOT_COMPLETED` receivers)
-2. For each time-gated method, walks the call graph (Androguard `xref_to`) up to 2 hops to check if it reaches a sensitive sink (SMS send, network POST, Accessibility abuse, data harvest)
-3. Sends each such "gated path" to Claude, which reads the raw bytecode and explains the trigger condition in plain English (e.g. *"activates 72 hours after install"*)
-4. Final score = `0.5 × rule_score + 0.5 × (avg LLM evasion_likelihood × 100)`
-
-**Note on G5:** this is a static-heuristic approximation of symbolic execution (reachability analysis + LLM reasoning), not a full path-condition solver like Amandroid/FlowDroid. It's a realistic scope for a hackathon build and still produces the same style of "sleeper trigger" narrative the design doc describes — but flag this scoping choice honestly if judges ask about "symbolic execution."
-
-### G6 — Supply Chain Lineage
-1. Extracts certificate details (issuer, self-signed check), all bundled top-level packages, and known repackaging-tool artifacts (e.g. `apktool.yml` left behind by a rebuild)
-2. Classifies bundled libraries against a known-SDK allowlist (Firebase, OkHttp, Glide, etc.) — anything unmatched is flagged as unclassified third-party code worth reviewing
-3. **Optional but most powerful signal:** pass `--reference path/to/official_app.apk` (the real bank's Play Store APK) — G6 computes Jaccard similarity over class-name sets between the two. High similarity (shared code) + different signing certificate = classic repackaging/trojan-injection pattern
-4. Sends all of this to Claude, which writes a provenance narrative judging whether the app is original, a trojanized repackage, or inconclusive
-5. Final score = `0.4 × rule_score + 0.6 × LLM_score`
-
-**Note on G6:** the similarity-hashing signal is only as strong as the reference APK you provide. Without a reference, G6 still works off certificate/library heuristics alone, but it's meaningfully weaker — for a real demo, grab the official APK of whatever bank app you're testing against from the Play Store (via `apkpure`/`apkmirror` or similar) and pass it as `--reference`.
-
-## Wiring into the full SecureStrand pipeline
-
-All six `analyze()` methods return a dict matching your strand schema exactly, so `A-11 Risk Composer` can consume them directly:
-
-```python
-g1_out = G1SemanticAnalyzer(extractor, api_key).analyze()
-g2_out = G2PermissionAnalyzer(extractor, api_key).analyze()
-g3_out = G3LinguisticAnalyzer(extractor, api_key).analyze()
-g4_out = G4NetworkAnalyzer(extractor, api_key).analyze()
-g5_out = G5TemporalAnalyzer(extractor, api_key).analyze()
-g6_out = G6LineageAnalyzer(extractor, api_key, reference_extractor=ref_extractor).analyze()
-
-phantom_score = (
-    g1_out["score"] * 0.20   # G1 base weight
-    + g2_out["score"] * 0.18  # G2 base weight
-    + g3_out["score"] * 0.15  # G3 base weight
-    + g4_out["score"] * 0.18  # G4 base weight
-    + g5_out["score"] * 0.14  # G5 base weight
-    + g6_out["score"] * 0.15  # G6 base weight
-)
-```
-
-Base weights above match the Phantom Score table in the design doc (Section 5). All strand outputs feed directly into `A-10 Narrator AI`'s prompt via their `evidence` lists to build the forensic dossier paragraph.
-
-The `evidence` lists from each strand feed straight into `A-10 Narrator AI`'s prompt to build the forensic dossier paragraph.
-
-## Testing
-
-Test against a mix of:
-- Known-clean APKs (should score low on both strands)
-- Sample banking-trojan APKs from a malware research dataset (e.g. AndroZoo, with proper institutional access/ethics clearance)
-
-Never test against live/unknown APKs on a machine connected to production banking systems — always run in an isolated sandbox VM.
+Repository: Richa-Agnihotri/SecureShield
+<p align="center">
+  <strong>Beyond signatures. Into behavior.</strong>
+  <br>
+  Building a smarter approach to Android application security — one behavioral strand at a time.
+</p>
